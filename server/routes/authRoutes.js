@@ -7,5 +7,7 @@ router.post('/login', c.login);
 router.post('/refresh', c.refresh);
 router.post('/logout', protect, c.logout);
 router.get('/me', protect, c.me);
+router.put('/me', protect, c.updateMe);
+router.put('/password', protect, c.changePassword);
 
 module.exports = router;

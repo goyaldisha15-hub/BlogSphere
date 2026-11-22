@@ -1,23 +1,25 @@
 const User = require('../models/User');
 const Follow = require('../models/Follow');
 const Post = require('../models/Post');
+const Comment = require('../models/Comment');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
+const { toCards } = require('../utils/postCard');
 
 // GET /api/users/:id   (public author profile)
 exports.getProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id).select('name bio role createdAt');
   if (!user) throw new AppError('User not found', 404);
 
-  const [followers, following, posts] = await Promise.all([
+  const [followers, following, rawPosts] = await Promise.all([
     Follow.countDocuments({ following: user._id }),
     Follow.countDocuments({ follower: user._id }),
-    Post.find({ author: user._id, status: 'published' }).sort({ createdAt: -1 })
+    Post.find({ author: user._id, status: 'published' }).sort({ createdAt: -1 }).lean()
   ]);
   const isFollowing = req.user
     ? !!(await Follow.exists({ follower: req.user._id, following: user._id }))
     : false;
-  res.json({ success: true, user, followers, following, isFollowing, posts });
+  res.json({ success: true, user, followers, following, isFollowing, posts: await toCards(rawPosts) });
 });
 
 // POST /api/users/:id/follow   (toggle follow)
@@ -51,15 +53,37 @@ exports.changeRole = asyncHandler(async (req, res) => {
 });
 
 exports.platformStats = asyncHandler(async (req, res) => {
-  const usersByRole = await User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]);
-  const topAuthors = await Post.aggregate([
-    { $match: { status: 'published' } },
-    { $group: { _id: '$author', posts: { $sum: 1 }, likes: { $sum: { $size: '$likes' } } } },
-    { $sort: { posts: -1 } },
-    { $limit: 5 },
-    { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'author' } },
-    { $unwind: '$author' },
-    { $project: { _id: 0, name: '$author.name', posts: 1, likes: 1 } }
+  const since = new Date();
+  since.setUTCDate(since.getUTCDate() - 6);
+  since.setUTCHours(0, 0, 0, 0);
+
+  const [usersByRole, topAuthors, perDay, users, posts, comments] = await Promise.all([
+    User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
+    Post.aggregate([
+      { $match: { status: 'published' } },
+      { $group: { _id: '$author', posts: { $sum: 1 }, likes: { $sum: { $size: '$likes' } } } },
+      { $sort: { posts: -1 } },
+      { $limit: 5 },
+      { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'author' } },
+      { $unwind: '$author' },
+      { $project: { _id: 0, name: '$author.name', posts: 1, likes: 1 } }
+    ]),
+    Post.aggregate([
+      { $match: { createdAt: { $gte: since } } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, count: { $sum: 1 } } }
+    ]),
+    User.countDocuments(), Post.countDocuments(), Comment.countDocuments()
   ]);
-  res.json({ success: true, usersByRole, topAuthors });
+
+  // fill the 7 days (including days with 0 posts)
+  const map = Object.fromEntries(perDay.map((d) => [d._id, d.count]));
+  const postsPerDay = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(since);
+    d.setUTCDate(since.getUTCDate() + i);
+    const key = d.toISOString().slice(0, 10);
+    postsPerDay.push({ date: key, count: map[key] || 0 });
+  }
+
+  res.json({ success: true, usersByRole, topAuthors, totals: { users, posts, comments }, postsPerDay });
 });

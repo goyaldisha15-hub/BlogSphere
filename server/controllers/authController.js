@@ -78,7 +78,7 @@ exports.updateMe = asyncHandler(async (req, res) => {
   res.json({ success: true, user: publicUser(user) });
 });
 
-// PUT /api/auth/password   body: { currentPassword, newPassword }
+
 exports.changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
   if (!currentPassword || !newPassword) throw new AppError('Both passwords are required', 400);

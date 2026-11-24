@@ -5,8 +5,9 @@ const Comment = require('../models/Comment');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { toCards } = require('../utils/postCard');
+const notify = require('../utils/notify');
 
-// GET /api/users/:id   (public author profile)
+
 exports.getProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id).select('name bio role createdAt');
   if (!user) throw new AppError('User not found', 404);
@@ -22,7 +23,6 @@ exports.getProfile = asyncHandler(async (req, res) => {
   res.json({ success: true, user, followers, following, isFollowing, posts: await toCards(rawPosts) });
 });
 
-// POST /api/users/:id/follow   (toggle follow)
 exports.toggleFollow = asyncHandler(async (req, res) => {
   const targetId = req.params.id;
   if (String(targetId) === String(req.user._id)) throw new AppError("You can't follow yourself", 400);
@@ -34,6 +34,7 @@ exports.toggleFollow = asyncHandler(async (req, res) => {
     return res.json({ success: true, following: false });
   }
   await Follow.create({ follower: req.user._id, following: targetId });
+  await notify(req, { recipient: targetId, sender: req.user._id, type: 'follow' }); // live "started following you"
   res.json({ success: true, following: true });
 });
 
@@ -75,7 +76,7 @@ exports.platformStats = asyncHandler(async (req, res) => {
     User.countDocuments(), Post.countDocuments(), Comment.countDocuments()
   ]);
 
-  // fill the 7 days (including days with 0 posts)
+  
   const map = Object.fromEntries(perDay.map((d) => [d._id, d.count]));
   const postsPerDay = [];
   for (let i = 0; i < 7; i++) {

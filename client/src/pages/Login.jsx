@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import AuthShell from '../components/AuthShell';
+import Icon from '../components/Icon';
 
 export default function Login() {
   const { login } = useAuth();
@@ -21,14 +22,14 @@ export default function Login() {
     setError(''); setBusy(true);
     try {
       const u = await login(form.email, form.password);
-      toast(`Welcome back, ${u.name}!`, 'success');
+      toast(`Welcome back, ${u.name}`, 'success');
       navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   };
 
   return (
-    <AuthShell title="Welcome back 👋" subtitle="Login to continue to BlogSphere."
+    <AuthShell title="Welcome back" subtitle="Log in to continue to BlogSphere."
       footer={<>New here? <Link to="/register">Create an account</Link></>}>
       <form onSubmit={handleSubmit}>
         {error && <p className="alert">{error}</p>}
@@ -37,11 +38,13 @@ export default function Login() {
         </label>
         <label>Password
           <div className="pw">
-            <input type={show ? 'text' : 'password'} name="password" value={form.password} onChange={handleChange} placeholder="••••••••" required />
-            <button type="button" className="pw-toggle" onClick={() => setShow(!show)}>{show ? '🙈' : '👁'}</button>
+            <input type={show ? 'text' : 'password'} name="password" value={form.password} onChange={handleChange} placeholder="Your password" required />
+            <button type="button" className="pw-toggle" onClick={() => setShow(!show)} aria-label="Show password">
+              <Icon name={show ? 'eyeOff' : 'eye'} size={16} />
+            </button>
           </div>
         </label>
-        <button className="btn btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Login'}</button>
+        <button className="btn btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Log in'}</button>
       </form>
     </AuthShell>
   );

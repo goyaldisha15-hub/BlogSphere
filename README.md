@@ -20,6 +20,23 @@ npm run dev                 # http://localhost:5173
 First admin: register normally, then in mongosh:
 `db.users.updateOne({ email: "you@x.com" }, { $set: { role: "admin" } })`
 
+## Demo data (seed)
+Fills the database with sample users, posts, comments, likes, follows, bookmarks and notifications:
+```bash
+cd server
+npm run seed            # WARNING: clears the whole database first, then inserts demo data
+npm run seed:destroy    # clears the database only
+```
+All demo accounts use the password `demo123`:
+
+| Role   | Email |
+|--------|-------|
+| Admin  | admin@blogsphere.com |
+| Author | priya@demo.com, rahul@demo.com, ananya@demo.com |
+| Reader | sam@demo.com, neha@demo.com |
+
+Cover images come from picsum.photos, so they need an internet connection.
+
 ## Features
 - Register / login with bcrypt + JWT access & refresh tokens (auto-refresh on the client)
 - Roles: **Reader**, **Author**, **Admin** (RBAC on API and on React routes)
@@ -30,7 +47,7 @@ First admin: register normally, then in mongosh:
 - Live notifications with Socket.io + notification centre
 - Author dashboard (stats, top tags, publish/unpublish/delete) and Admin panel (platform stats, 7-day chart, role management)
 - Profile editing and change password
-- UI: gradient hero + featured story, split-screen auth pages with password strength meter, serif reading view with drop cap, floating like/save/share bar, dark mode, skeleton loaders, toasts, empty states, reading progress bar, back-to-top, fully responsive
+- UI: flat, dark-first design (light mode available) with one accent colour, line icons, featured story, split-screen auth pages with password strength meter, floating like/save/share bar on posts, skeleton loaders, toasts, empty states, reading progress bar and a fully responsive layout
 
 ## Requirements checklist
 | Requirement | Where |

@@ -1,22 +1,22 @@
 import { Link } from 'react-router-dom';
+import Icon from './Icon';
 
-// Split-screen layout shared by Login and Register
+// Split layout shared by Login and Register
 export default function AuthShell({ title, subtitle, footer, children }) {
   return (
     <div className="auth-split">
       <aside className="auth-side">
-        <div className="blob b1" /><div className="blob b2" />
-        <Link to="/" className="auth-logo">✍️ BlogSphere</Link>
-        <div className="auth-pitch">
-          <h2>Write. Share. Connect.</h2>
+        <Link to="/" className="brand"><span className="logo-mark"><Icon name="pen" size={14} /></span>BlogSphere</Link>
+        <div>
+          <h2>Write. Share.<br />Connect.</h2>
           <ul className="perks">
-            <li><span>✍️</span> Publish posts with tags &amp; cover images</li>
-            <li><span>🔔</span> Live alerts for likes and comments</li>
-            <li><span>🔖</span> Save stories to read later</li>
-            <li><span>🌙</span> Light &amp; dark reading modes</li>
+            <li><Icon name="check" size={16} /> Publish posts with tags and cover images</li>
+            <li><Icon name="check" size={16} /> Live alerts for likes and comments</li>
+            <li><Icon name="check" size={16} /> Save stories to read later</li>
+            <li><Icon name="check" size={16} /> Follow authors and get a personal feed</li>
           </ul>
         </div>
-        <small>Join a community of curious writers and readers.</small>
+        <small className="muted">A quiet place for good writing.</small>
       </aside>
 
       <section className="auth-main">

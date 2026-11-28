@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useToast } from '../context/ToastContext';
 import Avatar from '../components/Avatar';
+import Icon from '../components/Icon';
 import { Spinner } from '../components/Skeleton';
 import { formatDate } from '../utils';
 
@@ -32,38 +33,38 @@ export default function Admin() {
 
   return (
     <div>
-      <div className="page-head"><h2>🛡 Admin panel</h2></div>
+      <div className="page-head"><h2>Admin</h2></div>
 
       <div className="stats">
-        {[['👥', stats.totals.users, 'Users'], ['📝', stats.totals.posts, 'Posts'], ['💬', stats.totals.comments, 'Comments']].map(([icon, n, l]) => (
-          <div key={l} className="card stat"><span className="stat-icon">{icon}</span><b>{n}</b><small>{l}</small></div>
+        {[['user', stats.totals.users, 'Users'], ['file', stats.totals.posts, 'Posts'], ['message', stats.totals.comments, 'Comments']].map(([icon, n, l]) => (
+          <div key={l} className="stat"><span className="stat-label"><Icon name={icon} size={15} /> {l}</span><b>{n}</b></div>
         ))}
         {stats.usersByRole.map((r) => (
-          <div key={r._id} className="card stat"><span className="stat-icon">🎭</span><b>{r.count}</b><small>{r._id}s</small></div>
+          <div key={r._id} className="stat"><span className="stat-label">{r._id}s</span><b>{r.count}</b></div>
         ))}
       </div>
 
       <div className="two-col">
-        <div className="card">
+        <div className="panel">
           <h3>Posts in the last 7 days</h3>
           <div className="chart">
             {stats.postsPerDay.map((d) => (
               <div key={d.date} className="chart-col">
                 <span className="chart-val">{d.count}</span>
                 <div className="chart-bar" style={{ height: `${(d.count / maxDay) * 100}%` }} />
-                <small>{new Date(d.date).toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' })}</small>
+                <small className="muted">{new Date(d.date).toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' })}</small>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="card">
-          <h3>🏆 Top authors</h3>
+        <div className="panel">
+          <h3>Top authors</h3>
           {stats.topAuthors.length === 0 && <p className="muted">No published posts yet.</p>}
           {stats.topAuthors.map((a, i) => (
             <div key={a.name + i} className="top-author">
-              <span className="rank">{i + 1}</span><Avatar name={a.name} size={30} />
-              <div className="grow"><b>{a.name}</b><small className="muted">{a.posts} posts · ❤ {a.likes}</small></div>
+              <span className="rank">{String(i + 1).padStart(2, '0')}</span><Avatar name={a.name} size={28} />
+              <div className="grow"><b>{a.name}</b><small className="muted">{a.posts} posts · {a.likes} likes</small></div>
             </div>
           ))}
         </div>
@@ -71,7 +72,7 @@ export default function Admin() {
 
       <div className="page-head">
         <h3>Users ({shown.length})</h3>
-        <input className="filter" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter by name or email…" />
+        <input className="filter" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter by name or email" />
       </div>
       <div className="table-wrap">
         <table>
@@ -79,7 +80,7 @@ export default function Admin() {
           <tbody>
             {shown.map((u) => (
               <tr key={u._id}>
-                <td><span className="user-cell"><Avatar name={u.name} size={28} /> {u.name}</span></td>
+                <td><span className="user-cell"><Avatar name={u.name} size={26} /> {u.name}</span></td>
                 <td>{u.email}</td><td>{formatDate(u.createdAt)}</td>
                 <td>
                   <select value={u.role} onChange={(e) => changeRole(u._id, e.target.value)}>

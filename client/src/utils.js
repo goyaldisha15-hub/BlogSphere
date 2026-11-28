@@ -16,8 +16,8 @@ export const formatDate = (d) =>
 export const readingTime = (text = '') =>
   Math.max(1, Math.ceil(text.trim().split(/\s+/).filter(Boolean).length / 200));
 
-// stable colourful gradient from any string (used when a post has no cover image)
-export const gradientFor = (str = '') => {
+// muted flat tile colour (used when a post has no cover image); lightness comes from the theme
+export const tileBg = (str = '') => {
   const h = [...str].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
-  return `linear-gradient(135deg, hsl(${h} 70% 62%), hsl(${(h + 55) % 360} 70% 52%))`;
+  return `hsl(${h} 22% var(--tile-l))`;
 };

@@ -34,22 +34,22 @@ export default function Settings() {
 
   return (
     <div className="narrow">
-      <div className="page-head"><h2>⚙️ Settings</h2></div>
+      <div className="page-head"><h2>Settings</h2></div>
 
-      <form onSubmit={saveProfile} className="card editor">
-        <div className="byline"><Avatar name={profile.name} size={56} /><div><b>{user.email}</b><small className="muted">Role: {user.role}</small></div></div>
+      <form onSubmit={saveProfile} className="panel editor">
+        <div className="byline"><Avatar name={profile.name} size={48} /><div><b>{user.email}</b><small className="muted">Role: {user.role}</small></div></div>
         <label>Name<input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} required /></label>
-        <label>Bio<textarea rows={3} maxLength={300} value={profile.bio} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} placeholder="Tell readers about yourself…" />
+        <label>Bio<textarea rows={3} maxLength={300} value={profile.bio} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} placeholder="Tell readers about yourself" />
           <small className="muted">{profile.bio.length}/300</small>
         </label>
-        <button className="btn" disabled={busy}>Save profile</button>
+        <div className="editor-actions"><button className="btn btn-sm" disabled={busy}>Save profile</button></div>
       </form>
 
-      <form onSubmit={savePassword} className="card editor">
+      <form onSubmit={savePassword} className="panel editor">
         <h3>Change password</h3>
         <label>Current password<input type="password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required /></label>
         <label>New password<input type="password" minLength={6} value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required /></label>
-        <button className="btn btn-outline">Update password</button>
+        <div className="editor-actions"><button className="btn btn-outline btn-sm">Update password</button></div>
       </form>
     </div>
   );

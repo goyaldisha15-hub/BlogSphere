@@ -50,7 +50,7 @@ export default function App() {
             <Route path="/admin" element={<ProtectedRoute roles={['admin']}><Admin /></ProtectedRoute>} />
 
             <Route path="*" element={
-              <EmptyState icon="🧭" title="404 – page not found" text="The page you’re looking for doesn’t exist.">
+              <EmptyState icon="compass" title="404 – page not found" text="The page you’re looking for doesn’t exist.">
                 <Link to="/" className="btn">Go home</Link>
               </EmptyState>} />
           </Routes>

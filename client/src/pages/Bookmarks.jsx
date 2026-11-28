@@ -15,15 +15,15 @@ export default function Bookmarks() {
 
   return (
     <div>
-      <div className="page-head"><h2>🔖 Saved posts</h2></div>
+      <div className="page-head"><h2>Saved posts</h2></div>
       {error && <p className="alert">{error}</p>}
       <div className="cards">
         {!posts && !error && <CardSkeleton count={3} />}
         {posts?.map((p) => <PostCard key={p._id} post={p} />)}
       </div>
       {posts && posts.length === 0 && (
-        <EmptyState icon="🔖" title="Nothing saved yet" text="Tap “Save” on any post to read it later.">
-          <Link to="/" className="btn">Browse posts</Link>
+        <EmptyState icon="bookmark" title="Nothing saved yet" text="Tap the bookmark on any post to read it later.">
+          <Link to="/" className="btn btn-sm">Browse posts</Link>
         </EmptyState>
       )}
     </div>

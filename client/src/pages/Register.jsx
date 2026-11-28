@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import AuthShell from '../components/AuthShell';
+import Icon from '../components/Icon';
 
 export default function Register() {
   const { register } = useAuth();
@@ -33,8 +34,8 @@ export default function Register() {
   };
 
   return (
-    <AuthShell title="Create your account ✨" subtitle="It takes less than a minute."
-      footer={<>Already registered? <Link to="/login">Login</Link></>}>
+    <AuthShell title="Create your account" subtitle="It takes less than a minute."
+      footer={<>Already registered? <Link to="/login">Log in</Link></>}>
       <form onSubmit={handleSubmit}>
         {error && <p className="alert">{error}</p>}
         <label>Name<input name="name" value={form.name} onChange={handleChange} required /></label>
@@ -42,7 +43,9 @@ export default function Register() {
         <label>Password
           <div className="pw">
             <input type={show ? 'text' : 'password'} name="password" value={form.password} onChange={handleChange} placeholder="At least 6 characters" required />
-            <button type="button" className="pw-toggle" onClick={() => setShow(!show)}>{show ? '🙈' : '👁'}</button>
+            <button type="button" className="pw-toggle" onClick={() => setShow(!show)} aria-label="Show password">
+              <Icon name={show ? 'eyeOff' : 'eye'} size={16} />
+            </button>
           </div>
           {form.password && (
             <div className="meter">
@@ -53,10 +56,9 @@ export default function Register() {
         </label>
 
         <div className="role-pick">
-          {[['reader', '📖', 'Reader', 'Read, like, comment & follow'], ['author', '✍️', 'Author', 'Everything + write posts']].map(([v, icon, title, desc]) => (
+          {[['reader', 'Reader', 'Read, like, comment and follow'], ['author', 'Author', 'Everything, plus write posts']].map(([v, title, desc]) => (
             <label key={v} className={`role-option ${form.role === v ? 'selected' : ''}`}>
               <input type="radio" name="role" value={v} checked={form.role === v} onChange={handleChange} />
-              <span className="role-icon">{icon}</span>
               <b>{title}</b>
               <small>{desc}</small>
             </label>

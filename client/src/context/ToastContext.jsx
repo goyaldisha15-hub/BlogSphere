@@ -1,7 +1,10 @@
 import { createContext, useCallback, useContext, useState } from 'react';
+import Icon from '../components/Icon';
 
 const ToastContext = createContext(null);
 export const useToast = () => useContext(ToastContext);
+
+const ICONS = { success: 'check', error: 'alert', info: 'bell' };
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
@@ -18,7 +21,7 @@ export function ToastProvider({ children }) {
       <div className="toast-stack">
         {toasts.map((t) => (
           <div key={t.id} className={`toast ${t.type}`}>
-            <span>{t.type === 'success' ? '✅' : t.type === 'error' ? '⚠️' : '🔔'}</span> {t.message}
+            <Icon name={ICONS[t.type] || 'bell'} size={16} /> <span>{t.message}</span>
           </div>
         ))}
       </div>

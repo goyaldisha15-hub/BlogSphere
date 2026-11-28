@@ -1,34 +1,29 @@
 import { Link } from 'react-router-dom';
 import Avatar from './Avatar';
-import { gradientFor, timeAgo } from '../utils';
+import Icon from './Icon';
+import { tileBg, timeAgo } from '../utils';
 
-// Large card used for the newest post on the home page
+// Large horizontal card for the newest post on the home page
 export default function FeaturedCard({ post }) {
   return (
     <article className="featured">
-      <Link to={`/posts/${post._id}`} className="featured-cover"
-        style={!post.coverImage ? { background: gradientFor(post.title) } : undefined}>
+      <Link to={`/posts/${post._id}`} className="featured-cover">
         {post.coverImage && <img src={post.coverImage} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
-        {!post.coverImage && <span className="featured-initial">{post.title.charAt(0)}</span>}
-        <span className="featured-label">⭐ Featured</span>
+        <div className="cover-fallback" style={{ background: tileBg(post.title) }}>{post.title.charAt(0)}</div>
       </Link>
 
       <div className="featured-body">
-        <div className="post-tags">
-          {post.tags?.slice(0, 3).map((t) => <Link key={t} to={`/?tag=${t}`} className="chip">#{t}</Link>)}
+        <div className="post-meta">
+          <span className="label"><Icon name="star" size={13} /> Latest</span>
+          {post.tags?.[0] && <Link to={`/?tag=${post.tags[0]}`} className="tag-link">#{post.tags[0]}</Link>}
         </div>
         <h2><Link to={`/posts/${post._id}`}>{post.title}</Link></h2>
         <p className="excerpt">{post.excerpt}{post.excerpt?.length >= 220 && '…'}</p>
-        <div className="featured-foot">
+        <div className="post-foot">
           {post.author?.name && (
-            <Link to={`/users/${post.author._id}`} className="author-mini">
-              <Avatar name={post.author.name} size={32} /> {post.author.name}
-            </Link>
+            <Link to={`/users/${post.author._id}`} className="author-mini"><Avatar name={post.author.name} size={26} /> {post.author.name}</Link>
           )}
           <span className="muted">{timeAgo(post.createdAt)} · {post.readingTime} min read</span>
-        </div>
-        <div>
-          <Link to={`/posts/${post._id}`} className="btn btn-sm">Read story →</Link>
         </div>
       </div>
     </article>

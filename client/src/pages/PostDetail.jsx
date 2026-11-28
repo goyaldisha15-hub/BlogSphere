@@ -5,10 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import CommentItem from '../components/CommentItem';
 import Avatar from '../components/Avatar';
+import Icon from '../components/Icon';
 import PostCard from '../components/PostCard';
 import EmptyState from '../components/EmptyState';
 import { Spinner } from '../components/Skeleton';
-import { formatDate, gradientFor, readingTime } from '../utils';
+import { formatDate, readingTime, tileBg } from '../utils';
 
 const countAll = (list) => list.reduce((n, c) => n + 1 + countAll(c.replies || []), 0);
 
@@ -48,7 +49,7 @@ export default function PostDetail() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  if (error) return <EmptyState icon="😕" title={error} text="This post may have been removed or isn’t published yet." />;
+  if (error) return <EmptyState icon="alert" title={error} text="This post may have been removed or isn’t published yet." />;
   if (!post) return <Spinner />;
 
   const liked = user && post.likes?.includes(user.id);
@@ -56,7 +57,7 @@ export default function PostDetail() {
   const canEdit = user && (isAuthor || user.role === 'admin');
   const commentCount = countAll(comments);
 
-  const requireLogin = () => { toast('Please login first', 'error'); navigate('/login'); };
+  const requireLogin = () => { toast('Please log in first', 'error'); navigate('/login'); };
 
   const toggleLike = async () => {
     if (!user) return requireLogin();
@@ -113,36 +114,36 @@ export default function PostDetail() {
       <div className="narrow">
         <article className="article">
           <div className="post-tags">
-            {post.tags?.map((t) => <Link key={t} to={`/?tag=${t}`} className="chip">#{t}</Link>)}
-            {post.status === 'draft' && <span className="chip draft">Draft</span>}
+            {post.tags?.map((t) => <Link key={t} to={`/?tag=${t}`} className="chip">{t}</Link>)}
+            {post.status === 'draft' && <span className="tag-draft static">Draft</span>}
           </div>
           <h1>{post.title}</h1>
 
           <div className="byline">
-            <Avatar name={post.author.name} size={46} />
+            <Avatar name={post.author.name} size={42} />
             <div className="grow">
               <Link to={`/users/${post.author._id}`}><b>{post.author.name}</b></Link>
-              <small className="muted">{formatDate(post.createdAt)} · {readingTime(post.content)} min read · 👁 {post.views}</small>
+              <small className="muted">{formatDate(post.createdAt)} · {readingTime(post.content)} min read · {post.views} views</small>
             </div>
             {canEdit && (
               <div className="owner-tools">
-                <Link to={`/posts/${id}/edit`} className="btn btn-outline btn-sm">✏️ Edit</Link>
-                <button className="btn btn-danger-outline btn-sm" onClick={remove}>🗑</button>
+                <Link to={`/posts/${id}/edit`} className="btn btn-outline btn-sm"><Icon name="pen" size={14} /> Edit</Link>
+                <button className="btn btn-danger-outline btn-sm" onClick={remove} aria-label="Delete"><Icon name="trash" size={14} /></button>
               </div>
             )}
           </div>
 
           {post.coverImage
             ? <img className="hero-img" src={post.coverImage} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-            : <div className="hero-img fallback" style={{ background: gradientFor(post.title) }} />}
+            : <div className="hero-img fallback" style={{ background: tileBg(post.title) }} />}
 
           <div className="content">
             {post.content.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
           </div>
         </article>
 
-        <div className="card author-card">
-          <Avatar name={post.author.name} size={68} />
+        <div className="author-card">
+          <Avatar name={post.author.name} size={56} />
           <div className="grow">
             <small className="muted">WRITTEN BY</small>
             <h3><Link to={`/users/${post.author._id}`}>{post.author.name}</Link></h3>
@@ -150,8 +151,8 @@ export default function PostDetail() {
             <small className="muted">{meta.followers} follower{meta.followers !== 1 && 's'}</small>
           </div>
           {!isAuthor && (
-            <button className={`btn ${meta.isFollowing ? 'btn-outline' : ''}`} onClick={toggleFollow}>
-              {meta.isFollowing ? 'Following ✓' : '+ Follow'}
+            <button className={`btn btn-sm ${meta.isFollowing ? 'btn-outline' : ''}`} onClick={toggleFollow}>
+              {meta.isFollowing ? 'Following' : 'Follow'}
             </button>
           )}
         </div>
@@ -160,19 +161,19 @@ export default function PostDetail() {
           <h3>Comments ({commentCount})</h3>
           {user ? (
             <form onSubmit={addComment} className="comment-form">
-              <Avatar name={user.name} size={38} />
-              <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Share your thoughts…" required />
-              <button className="btn">Post</button>
+              <Avatar name={user.name} size={34} />
+              <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a comment" required />
+              <button className="btn btn-sm">Post</button>
             </form>
-          ) : <p className="muted"><Link to="/login">Login</Link> to join the conversation.</p>}
+          ) : <p className="muted"><Link to="/login">Log in</Link> to join the conversation.</p>}
 
-          {comments.length === 0 && <p className="muted">No comments yet — be the first!</p>}
+          {comments.length === 0 && <p className="muted">No comments yet — be the first.</p>}
           {comments.map((c) => <CommentItem key={c._id} comment={c} postId={id} onChange={loadComments} />)}
         </section>
 
         {related.length > 0 && (
           <section className="related">
-            <h3>You might also like</h3>
+            <h3>Keep reading</h3>
             <div className="cards">{related.map((p) => <PostCard key={p._id} post={p} />)}</div>
           </section>
         )}
@@ -180,10 +181,14 @@ export default function PostDetail() {
 
       {/* floating action bar */}
       <div className="float-bar">
-        <button className={liked ? 'on' : ''} onClick={toggleLike} title="Like">{liked ? '❤️' : '🤍'} <span>{post.likes?.length || 0}</span></button>
-        <a href="#comments" title="Comments">💬 <span>{commentCount}</span></a>
-        <button className={meta.isBookmarked ? 'on' : ''} onClick={toggleBookmark} title="Save">{meta.isBookmarked ? '🔖' : '📑'}</button>
-        <button onClick={share} title="Copy link">🔗</button>
+        <button className={liked ? 'on' : ''} onClick={toggleLike} title="Like">
+          <Icon name="heart" size={17} fill={liked ? 'currentColor' : 'none'} /> <span>{post.likes?.length || 0}</span>
+        </button>
+        <a href="#comments" title="Comments"><Icon name="message" size={17} /> <span>{commentCount}</span></a>
+        <button className={meta.isBookmarked ? 'on' : ''} onClick={toggleBookmark} title="Save">
+          <Icon name="bookmark" size={17} fill={meta.isBookmarked ? 'currentColor' : 'none'} />
+        </button>
+        <button onClick={share} title="Copy link"><Icon name="link" size={17} /></button>
       </div>
     </>
   );

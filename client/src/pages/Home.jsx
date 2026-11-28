@@ -4,14 +4,15 @@ import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 import PostCard from '../components/PostCard';
 import FeaturedCard from '../components/FeaturedCard';
+import Icon from '../components/Icon';
 import { CardSkeleton } from '../components/Skeleton';
 import EmptyState from '../components/EmptyState';
 import Pagination from '../components/Pagination';
 
-const FEATURES = [
-  ['✍️', 'Write beautifully', 'A distraction-free editor with live preview, tags and cover images.'],
-  ['🤝', 'Build an audience', 'Follow authors, get a personalised feed and grow your readers.'],
-  ['🔔', 'Stay in the loop', 'Real-time notifications the moment someone likes or comments.']
+const POINTS = [
+  ['pen', 'Write', 'A calm editor with live preview, tags and cover images.'],
+  ['user', 'Follow', 'Follow authors you like and get a personal feed.'],
+  ['bell', 'Stay updated', 'Instant notifications for likes and comments.']
 ];
 
 export default function Home() {
@@ -61,32 +62,22 @@ export default function Home() {
   return (
     <>
       {!user && (
-        <>
-          <section className="hero">
-            <div className="blob b1" /><div className="blob b2" /><div className="blob b3" />
-            <span className="float-chip c1">#react</span>
-            <span className="float-chip c2">#mern</span>
-            <span className="float-chip c3">#design</span>
-            <span className="float-chip c4">#career</span>
-            <span className="hero-badge">✨ A home for curious writers</span>
-            <h1>Where ideas find their readers</h1>
-            <p>Write stories, follow your favourite authors and join the conversation — all in one beautiful place.</p>
-            <div className="hero-cta">
-              <Link to="/register" className="btn btn-light">Start writing — it’s free</Link>
-              <a href="#posts" className="btn btn-glass">Explore posts ↓</a>
-            </div>
-          </section>
-
-          <section className="features">
-            {FEATURES.map(([icon, title, text]) => (
-              <div key={title} className="feature">
-                <span className="feature-icon">{icon}</span>
-                <h3>{title}</h3>
-                <p className="muted">{text}</p>
+        <section className="intro">
+          <h1>A quiet place for good writing.</h1>
+          <p>Publish stories, follow authors you like and talk about ideas — without the noise.</p>
+          <div className="intro-cta">
+            <Link to="/register" className="btn">Start writing</Link>
+            <a href="#posts" className="btn btn-outline">Browse stories <Icon name="arrowRight" size={15} /></a>
+          </div>
+          <div className="points">
+            {POINTS.map(([icon, title, text]) => (
+              <div key={title} className="point">
+                <Icon name={icon} size={18} />
+                <div><b>{title}</b><span className="muted">{text}</span></div>
               </div>
             ))}
-          </section>
-        </>
+          </div>
+        </section>
       )}
 
       <div className="layout" id="posts">
@@ -98,8 +89,8 @@ export default function Home() {
 
           <div className="toolbar">
             <form onSubmit={submit} className="search">
-              <span className="search-icon">🔍</span>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search posts…" />
+              <Icon name="search" size={16} className="search-icon" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search stories" />
             </form>
             <select value={sort} onChange={(e) => update({ sort: e.target.value })}>
               <option value="latest">Latest</option>
@@ -113,15 +104,13 @@ export default function Home() {
             {tags.map((t) => (
               <button key={t._id} className={`chip ${tag === t._id ? 'active' : ''}`}
                 onClick={() => update({ tag: tag === t._id ? '' : t._id })}>
-                #{t._id} <small>{t.count}</small>
+                {t._id}
               </button>
             ))}
           </div>
 
           {(q || tag) && (
-            <p className="muted">
-              <button className="link" onClick={() => setParams({})}>✕ Clear filters</button>
-            </p>
+            <p><button className="link" onClick={() => setParams({})}>Clear filters</button></p>
           )}
 
           {error && <p className="alert">{error}</p>}
@@ -131,23 +120,23 @@ export default function Home() {
             {rest.map((p) => <PostCard key={p._id} post={p} />)}
           </div>
           {data && posts.length === 0 && (
-            <EmptyState icon="🔎" title="No posts found" text="Try a different search or clear the filters." />
+            <EmptyState icon="search" title="No stories found" text="Try a different search or clear the filters." />
           )}
           {data && <Pagination page={data.page} pages={data.pages}
             onChange={(n) => { update({ page: n > 1 ? String(n) : '' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
         </section>
 
         <aside>
-          <div className="card side-card">
-            <h3>🔥 Trending now</h3>
+          <div className="side-card">
+            <h3><Icon name="trending" size={16} /> Trending</h3>
             {trending.length === 0 && <p className="muted">Nothing yet.</p>}
             <ol className="trend-list">
               {trending.map((p, i) => (
                 <li key={p._id}>
-                  <span className="rank">{i + 1}</span>
+                  <span className="rank">{String(i + 1).padStart(2, '0')}</span>
                   <div>
                     <Link to={`/posts/${p._id}`}>{p.title}</Link>
-                    <small className="muted">{p.author?.name} · ❤ {p.likesCount} · 💬 {p.commentsCount}</small>
+                    <small className="muted">{p.author?.name} · {p.likesCount} likes</small>
                   </div>
                 </li>
               ))}
@@ -155,11 +144,11 @@ export default function Home() {
           </div>
 
           {(!user || writer) && (
-            <div className="card cta-card">
+            <div className="side-card cta-card">
               <h3>{writer ? 'Got a story to tell?' : 'Share your story'}</h3>
-              <p>{writer ? 'Your readers are waiting. Start a new post now.' : 'Create a free account and publish your first post today.'}</p>
-              <Link to={writer ? '/posts/new' : '/register'} className="btn btn-light btn-sm">
-                {writer ? '✏️ Write a post' : 'Get started'}
+              <p className="muted">{writer ? 'Start a new post and reach your readers.' : 'Create a free account and publish your first post.'}</p>
+              <Link to={writer ? '/posts/new' : '/register'} className="btn btn-outline btn-sm">
+                {writer ? 'Write a post' : 'Get started'}
               </Link>
             </div>
           )}

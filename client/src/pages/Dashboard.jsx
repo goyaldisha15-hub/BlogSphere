@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useToast } from '../context/ToastContext';
 import EmptyState from '../components/EmptyState';
+import Icon from '../components/Icon';
 import { Spinner } from '../components/Skeleton';
 import { formatDate } from '../utils';
 
@@ -43,20 +44,23 @@ export default function Dashboard() {
   return (
     <div>
       <div className="page-head">
-        <h2>Author dashboard</h2>
-        <Link to="/posts/new" className="btn">✏️ New post</Link>
+        <h2>Dashboard</h2>
+        <Link to="/posts/new" className="btn btn-sm"><Icon name="plus" size={15} /> New post</Link>
       </div>
 
       <div className="stats">
-        {[['📝', stats.totalPosts, 'Posts'], ['🌍', stats.published, 'Published'], ['📄', stats.drafts, 'Drafts'],
-          ['❤️', stats.totalLikes, 'Likes'], ['👁', stats.totalViews, 'Views']].map(([icon, n, label]) => (
-          <div key={label} className="card stat"><span className="stat-icon">{icon}</span><b>{n}</b><small>{label}</small></div>
+        {[['file', stats.totalPosts, 'Posts'], ['check', stats.published, 'Published'], ['pen', stats.drafts, 'Drafts'],
+          ['heart', stats.totalLikes, 'Likes'], ['eye', stats.totalViews, 'Views']].map(([icon, n, label]) => (
+          <div key={label} className="stat">
+            <span className="stat-label"><Icon name={icon} size={15} /> {label}</span>
+            <b>{n}</b>
+          </div>
         ))}
       </div>
 
       {tags.length > 0 && (
-        <div className="card">
-          <h3>Your top tags</h3>
+        <div className="panel">
+          <h3>Top tags</h3>
           {tags.map((t) => (
             <div key={t._id} className="bar-row">
               <span>#{t._id}</span>
@@ -69,13 +73,13 @@ export default function Dashboard() {
 
       <h3>Your posts</h3>
       {posts.length === 0 ? (
-        <EmptyState icon="✍️" title="No posts yet" text="Write your first post and share it with the world.">
-          <Link to="/posts/new" className="btn">Write a post</Link>
+        <EmptyState icon="pen" title="No posts yet" text="Write your first post and share it with the world.">
+          <Link to="/posts/new" className="btn btn-sm">Write a post</Link>
         </EmptyState>
       ) : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Title</th><th>Status</th><th>❤</th><th>💬</th><th>👁</th><th>Date</th><th></th></tr></thead>
+            <thead><tr><th>Title</th><th>Status</th><th>Likes</th><th>Comments</th><th>Views</th><th>Date</th><th></th></tr></thead>
             <tbody>
               {posts.map((p) => (
                 <tr key={p._id}>

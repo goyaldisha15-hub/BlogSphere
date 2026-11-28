@@ -12,7 +12,7 @@ export default function ProtectedRoute({ roles, children }) {
   if (loading) return <Spinner />;
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
   if (roles && !roles.includes(user.role)) {
-    return <EmptyState icon="🚫" title="403 – Access denied" text={`Your role (${user.role}) can’t open this page.`} />;
+    return <EmptyState icon="shield" title="403 – Access denied" text={`Your role (${user.role}) can’t open this page.`} />;
   }
   return children;
 }

@@ -15,15 +15,15 @@ export default function Feed() {
 
   return (
     <div>
-      <div className="page-head"><h2>📰 My feed</h2></div>
+      <div className="page-head"><h2>Your feed</h2></div>
       {error && <p className="alert">{error}</p>}
       <div className="cards">
         {!posts && !error && <CardSkeleton count={3} />}
         {posts?.map((p) => <PostCard key={p._id} post={p} />)}
       </div>
       {posts && posts.length === 0 && (
-        <EmptyState icon="🧭" title="Your feed is empty" text="Follow some authors to see their latest posts here.">
-          <Link to="/" className="btn">Discover authors</Link>
+        <EmptyState icon="compass" title="Your feed is empty" text="Follow some authors to see their latest posts here.">
+          <Link to="/" className="btn btn-sm">Discover authors</Link>
         </EmptyState>
       )}
     </div>

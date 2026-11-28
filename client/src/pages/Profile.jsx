@@ -24,16 +24,16 @@ export default function Profile() {
     catch (e) { toast(e.message, 'error'); }
   };
 
-  if (error) return <EmptyState icon="😕" title={error} />;
+  if (error) return <EmptyState icon="alert" title={error} />;
   if (!data) return <Spinner />;
 
   const isMe = user?.id === id;
   return (
     <div>
-      <div className="card profile-head">
-        <Avatar name={data.user.name} size={96} />
+      <div className="profile-head">
+        <Avatar name={data.user.name} size={84} />
         <div className="grow">
-          <h2>{data.user.name} <span className={`role role-${data.user.role}`}>{data.user.role}</span></h2>
+          <h2>{data.user.name} <span className="role">{data.user.role}</span></h2>
           <p className="muted">{data.user.bio || 'No bio yet.'}</p>
           <div className="profile-stats">
             <span><b>{data.posts.length}</b> posts</span>
@@ -43,16 +43,16 @@ export default function Profile() {
           </div>
         </div>
         {user && !isMe && (
-          <button className={`btn ${data.isFollowing ? 'btn-outline' : ''}`} onClick={toggleFollow}>
-            {data.isFollowing ? 'Following ✓' : '+ Follow'}
+          <button className={`btn btn-sm ${data.isFollowing ? 'btn-outline' : ''}`} onClick={toggleFollow}>
+            {data.isFollowing ? 'Following' : 'Follow'}
           </button>
         )}
-        {isMe && <Link to="/settings" className="btn btn-outline">Edit profile</Link>}
+        {isMe && <Link to="/settings" className="btn btn-outline btn-sm">Edit profile</Link>}
       </div>
 
       <h3>Posts</h3>
       {data.posts.length === 0
-        ? <EmptyState icon="📝" title="No published posts yet" />
+        ? <EmptyState icon="file" title="No published posts yet" />
         : <div className="cards">
             {data.posts.map((p) => <PostCard key={p._id} post={{ ...p, author: { _id: id, name: data.user.name } }} />)}
           </div>}

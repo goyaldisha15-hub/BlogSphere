@@ -206,6 +206,7 @@ td a { color:var(--text); font-weight:550; } td a:hover { color:var(--accent); t
 .footer { border-top:1px solid var(--line); }
 .footer-inner { max-width:1100px; margin:0 auto; padding:22px 20px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; font-size:.85rem; color:var(--muted); }
 .footer-inner nav { display:flex; gap:18px; } .footer-inner a { color:var(--muted); } .footer-inner a:hover { color:var(--text); text-decoration:none; } .footer-inner b { color:var(--text); }
+.footer-credit { text-align:center; padding:0 20px 22px; font-size:.85rem; color:var(--muted); }
 .toast-stack { position:fixed; right:18px; top:72px; z-index:200; display:flex; flex-direction:column; gap:8px; max-width:calc(100vw - 36px); }
 .toast { display:flex; align-items:center; gap:10px; background:var(--surface-2); color:var(--text); border:1px solid var(--line-strong); padding:11px 16px; border-radius:12px; box-shadow:var(--pop); animation:slide .25s ease; max-width:380px; font-size:.9rem; }
 .toast .ico { color:var(--accent); } .toast.error .ico { color:var(--danger); }

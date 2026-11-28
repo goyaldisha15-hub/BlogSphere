@@ -37,7 +37,8 @@ All demo accounts use the password `demo123`:
 | Reader | sam@demo.com, neha@demo.com |
 
 Cover images are topic-matched SVG files in `server/public/covers/`, served by the API at `/covers/...` (set `SERVER_URL` in `server/.env` to your server's URL; no internet needed).
-The demo posts cover mixed topics: tech, cricket, travel, food, fitness, health, finance, books, photography, design, lifestyle and career.
+The demo posts are a mix of topics: cricket, tech and security, finance, health, books, careers, travel, food, fitness, photography, design and lifestyle.
+Many of them are based on real events from late November 2026 (for example the India vs New Zealand Tests, the Booker Prize, Delhi-NCR air quality, the Optimizely hack and India's tech hiring report). Each news post lists its sources at the end. These are demo posts and will become dated over time, so replace them with fresh stories whenever you like.
 
 ## Features
 - Register / login with bcrypt + JWT access & refresh tokens (auto-refresh on the client)

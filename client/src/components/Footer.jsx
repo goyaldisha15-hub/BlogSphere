@@ -11,8 +11,8 @@ export default function Footer() {
           <Link to="/login">Log in</Link>
           <Link to="/register">Sign up</Link>
         </nav>
-        <span className="muted">MongoDB · Express · React · Node</span>
       </div>
+      <div className="footer-credit">Built by Disha Goyal 🫶</div>
     </footer>
   );
 }

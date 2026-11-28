@@ -18,5 +18,4 @@ postSchema.index({ title: 'text', content: 'text' });      // text search
 postSchema.index({ author: 1, createdAt: -1 });             // feed queries
 postSchema.index({ tags: 1 });
 
-
 module.exports = mongoose.model('Post', postSchema);

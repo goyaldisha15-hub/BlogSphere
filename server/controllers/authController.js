@@ -4,36 +4,32 @@ const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { signAccess, signRefresh } = require('../utils/tokens');
 
-// What we send to the frontend (never the password or refresh token)
-const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.role, bio: u.bio });
-
-// Creates both tokens and stores the refresh token on the user
 const issueTokens = async (user) => {
   const accessToken = signAccess(user._id);
   const refreshToken = signRefresh(user._id);
   user.refreshToken = refreshToken;
-  await user.save();
+  await user.save({ validateBeforeSave: false });
   return { accessToken, refreshToken };
 };
 
-// POST /api/auth/register   body: { name, email, password, role? }
+const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.role, bio: u.bio });
+
+// POST /api/auth/register   (role: reader | author only; admin is created via DB/seed)
 exports.register = asyncHandler(async (req, res) => {
   const { name, email, password, role } = req.body;
-  // Anyone can pick reader or author. Admin can only be set by another admin.
-  const safeRole = ['reader', 'author'].includes(role) ? role : 'reader';
-
+  const safeRole = role === 'author' ? 'author' : 'reader';
   const user = await User.create({ name, email, password, role: safeRole });
   const tokens = await issueTokens(user);
   res.status(201).json({ success: true, user: publicUser(user), ...tokens });
 });
 
-// POST /api/auth/login   body: { email, password }
+// POST /api/auth/login
 exports.login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
-  if (!email || !password) throw new AppError('Email and password are required', 400);
+  if (!email || !password) throw new AppError('Email and password required', 400);
 
-  const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
-  if (!user || !(await user.matchPassword(password))) throw new AppError('Invalid email or password', 401);
+  const user = await User.findOne({ email }).select('+password');
+  if (!user || !(await user.matchPassword(password))) throw new AppError('Invalid credentials', 401);
 
   const tokens = await issueTokens(user);
   res.json({ success: true, user: publicUser(user), ...tokens });
@@ -44,23 +40,18 @@ exports.refresh = asyncHandler(async (req, res) => {
   const { refreshToken } = req.body;
   if (!refreshToken) throw new AppError('Refresh token required', 400);
 
-  let decoded;
-  try {
-    decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
-  } catch {
-    throw new AppError('Invalid or expired refresh token', 401);
-  }
-
+  const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
   const user = await User.findById(decoded.id).select('+refreshToken');
-  if (!user || user.refreshToken !== refreshToken) throw new AppError('Refresh token no longer valid', 401);
+  if (!user || user.refreshToken !== refreshToken) throw new AppError('Invalid refresh token', 401);
 
-  const tokens = await issueTokens(user); // old refresh token is replaced
+  const tokens = await issueTokens(user); // rotation
   res.json({ success: true, ...tokens });
 });
 
 // POST /api/auth/logout
 exports.logout = asyncHandler(async (req, res) => {
-  await User.findByIdAndUpdate(req.user._id, { $unset: { refreshToken: 1 } });
+  req.user.refreshToken = null;
+  await req.user.save({ validateBeforeSave: false });
   res.json({ success: true, message: 'Logged out' });
 });
 
@@ -78,7 +69,7 @@ exports.updateMe = asyncHandler(async (req, res) => {
   res.json({ success: true, user: publicUser(user) });
 });
 
-
+// PUT /api/auth/password   body: { currentPassword, newPassword }
 exports.changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
   if (!currentPassword || !newPassword) throw new AppError('Both passwords are required', 400);
@@ -87,7 +78,7 @@ exports.changePassword = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id).select('+password');
   if (!(await user.matchPassword(currentPassword))) throw new AppError('Current password is incorrect', 400);
 
-  user.password = newPassword; // hashed by the pre-save hook, saved inside issueTokens
+  user.password = newPassword; // hashed by the pre-save hook
   const tokens = await issueTokens(user);
   res.json({ success: true, message: 'Password updated', ...tokens });
 });

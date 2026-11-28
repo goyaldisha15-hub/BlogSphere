@@ -1,5 +1,6 @@
 require('dotenv').config();
 const http = require('http');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
@@ -13,6 +14,7 @@ const server = http.createServer(app);
 
 app.use(cors({ origin: process.env.CLIENT_URL || '*' }));
 app.use(express.json());
+app.use('/covers', express.static(path.join(__dirname, 'public', 'covers'))); // seed cover images
 
 // ---- Socket.io: each logged-in user joins room "user:<id>" ----
 const io = new Server(server, { cors: { origin: process.env.CLIENT_URL || '*' } });

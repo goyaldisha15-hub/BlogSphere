@@ -14,6 +14,8 @@ const Bookmark = require('./models/Bookmark');
 const Notification = require('./models/Notification');
 
 const PASSWORD = 'demo123';
+// topic-matched cover images are served by the API from server/public/covers
+const COVER_BASE = process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5000}`;
 const DRY = process.argv.includes('--dry');
 const DESTROY = process.argv.includes('--destroy');
 
@@ -46,6 +48,7 @@ const USERS = [
   { key: "meera", name: "Meera Nair", email: "meera@demo.com", role: "author", bio: "Travel writer and home cook. Always one trip away from the next story." },
   { key: "arjun", name: "Arjun Mehta", email: "arjun@demo.com", role: "author", bio: "Fitness coach and personal-finance nerd. Small habits, big results." },
   { key: "kabir", name: "Kabir Khanna", email: "kabir@demo.com", role: "author", bio: "Reads too many books, shoots photos on weekends, writes about slow living." },
+  { key: "vikram", name: "Vikram Rao", email: "vikram@demo.com", role: "author", bio: "Club cricketer and match-day regular. Believes every over tells a story." },
   { key: "sam", name: "Sam Patel", email: "sam@demo.com", role: "reader", bio: "Learning web development one project at a time." },
   { key: "neha", name: "Neha Gupta", email: "neha@demo.com", role: "reader", bio: "CS student. Reader of everything, not just tech." }
 ];
@@ -81,6 +84,15 @@ const POSTS = [
   { author: "arjun", days: 9, cover: "sleep-routine", tags: ["health", "wellness"],
     title: "Why Sleep Is the Most Underrated Study Tool",
     content: "All-nighters feel productive, but your brain does its filing while you sleep. Memory consolidation happens mostly in deep sleep, so skipping it means you forget a large part of what you just studied.\n\nAim for a fixed wake-up time, keep your phone out of reach at night and avoid heavy meals late in the evening. Even one week of regular sleep makes focus noticeably easier, and no app can match that." },
+  { author: "vikram", days: 1, cover: "forward-defence", tags: ["cricket", "sports", "batting"],
+    title: "Why the Forward Defence Is the Most Important Shot",
+    content: "Everyone wants to hit sixes, but every good innings begins with a solid forward defence. It is the shot that keeps you at the crease long enough for the big ones to come.\n\nGet your front foot close to the line of the ball, keep your head still and let the bat come down straight, with soft hands. Practise it for ten minutes before every net session. Boring, yes, but it is exactly what separates a batter who survives the new ball from one who does not." },
+  { author: "vikram", days: 8, cover: "t20-test", tags: ["cricket", "sports"],
+    title: "T20 vs Test Cricket: Which Format Teaches You More?",
+    content: "T20 is fast, loud and full of surprises. It teaches you to read the situation quickly, take calculated risks and stay calm when one over can change the whole match.\n\nTest cricket teaches the opposite: patience, discipline and respect for the long game. A batter who survives a tough session on day three learns more about character than any highlight reel can show. If you are a young player, enjoy T20 for the fun, but spend time with Test cricket to learn the craft." },
+  { author: "vikram", days: 15, cover: "stadium-day", tags: ["cricket", "lifestyle", "travel"],
+    title: "A Day at the Stadium: What the TV Never Shows You",
+    content: "On TV you see the ball. At the stadium you see everything else: the groundsman checking the pitch, fielders walking in with the bowler and a whole block of strangers suddenly becoming friends after one wicket.\n\nCarry a cap, sunscreen and a small power bank. Reach early so you can watch the warm-ups, which are often the most relaxed and fun part of the day. And when the crowd starts a wave, join in. You will not regret it." },
   { author: "meera", days: 11, cover: "jaipur-food", tags: ["travel", "food", "india"],
     title: "Eating My Way Through Jaipur in Two Days",
     content: "Jaipur is famous for forts, but I came for the food. Day one started with pyaaz kachori in the old city, followed by a glass of thick lassi that could count as a full meal.\n\nThe evening belonged to dal baati churma, served with so much ghee that I stopped counting. My advice: walk between stops, skip the tourist restaurants and ask the shopkeepers where they themselves eat." },
@@ -126,7 +138,8 @@ const REPLIES = ['Thanks so much! Glad it helped.', 'Good idea, a follow-up is c
 
 const FOLLOWS = [['sam', 'priya'], ['sam', 'meera'], ['sam', 'arjun'], ['sam', 'kabir'], ['neha', 'meera'], ['neha', 'kabir'],
                  ['neha', 'ananya'], ['neha', 'arjun'], ['ananya', 'priya'], ['rahul', 'priya'], ['priya', 'rahul'],
-                 ['meera', 'kabir'], ['kabir', 'meera'], ['arjun', 'meera']];
+                 ['meera', 'kabir'], ['kabir', 'meera'], ['arjun', 'meera'],
+                 ['sam', 'vikram'], ['neha', 'vikram'], ['rahul', 'vikram'], ['vikram', 'kabir']];
 const BOOKMARKS = { sam: [0, 1, 3, 9], neha: [2, 4, 7, 10] }; // indexes into the published posts
 
 // ---------- build everything in memory ----------
@@ -138,7 +151,7 @@ function build() {
     const createdAt = ago(p.days, between(1, 10));
     return {
       _id: oid(), title: p.title, content: p.content,
-      coverImage: `https://picsum.photos/seed/${p.cover}/900/500`,
+      coverImage: `${COVER_BASE}/covers/${p.cover}.svg`,
       tags: p.tags, status: p.status || 'published', author: byKey[p.author]._id, likes: [],
       views: p.status === 'draft' ? 0 : between(40, 420), createdAt, updatedAt: createdAt
     };
@@ -159,8 +172,8 @@ function build() {
       note(post.author, u._id, 'like', post._id, after(post.createdAt, 48));
     });
 
-    // comments on the first fourteen posts, some with an author reply
-    if (i < 14) {
+    // comments on the first seventeen posts, some with an author reply
+    if (i < 17) {
       sample(others, between(1, 3)).forEach((u) => {
         const at = after(post.createdAt, 60);
         const c = { _id: oid(), post: post._id, author: u._id, parent: null, text: pick(COMMENTS), createdAt: at, updatedAt: at };

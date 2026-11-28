@@ -8,7 +8,7 @@ Authors get **live notifications** (Socket.io) when someone likes or comments.
 # 1. backend (MongoDB must be running)
 cd server
 npm install
-cp .env.example .env        # change the JWT secrets
+cp .env.example .env        # change the JWT secrets (Windows: copy .env.example .env)
 npm run dev                 # http://localhost:5000
 
 # 2. frontend
@@ -17,7 +17,8 @@ npm install
 cp .env.example .env
 npm run dev                 # http://localhost:5173
 ```
-First admin: register normally, then in mongosh:
+Easiest way to get started: run `npm run seed` (see below) and log in with the demo accounts.
+To make your own admin instead: register normally, then in mongosh:
 `db.users.updateOne({ email: "you@x.com" }, { $set: { role: "admin" } })`
 
 ## Demo data (seed)
@@ -32,10 +33,11 @@ All demo accounts use the password `demo123`:
 | Role   | Email |
 |--------|-------|
 | Admin  | admin@blogsphere.com |
-| Author | priya@demo.com, rahul@demo.com, ananya@demo.com |
+| Author | priya@demo.com (tech), rahul@demo.com (tech), ananya@demo.com (design), meera@demo.com (travel/food), arjun@demo.com (fitness/finance), kabir@demo.com (books/photography/lifestyle), vikram@demo.com (cricket) |
 | Reader | sam@demo.com, neha@demo.com |
 
-Cover images come from picsum.photos, so they need an internet connection.
+Cover images are topic-matched SVG files in `server/public/covers/`, served by the API at `/covers/...` (set `SERVER_URL` in `server/.env` to your server's URL; no internet needed).
+The demo posts cover mixed topics: tech, cricket, travel, food, fitness, health, finance, books, photography, design, lifestyle and career.
 
 ## Features
 - Register / login with bcrypt + JWT access & refresh tokens (auto-refresh on the client)
